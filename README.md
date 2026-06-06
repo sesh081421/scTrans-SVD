@@ -4,17 +4,12 @@ Official code for **scTrans-SVD**, a low-rank Transformer framework for label-li
 
 scTrans-SVD is designed for settings where many cells have measured scRNA-seq expression profiles but only a limited subset has trusted labels for supervised training. The method retains measured expression while adding a split-specific low-rank transcriptomic representation learned from model-training expression profiles. These two representations provide complementary evidence for closed-label cell type prediction.
 
+
 ## Method Summary
 
-For each train/test split, scTrans-SVD fits preprocessing and an SVD-initialized matrix factorization model only on model-training expression profiles. The measured profile and MF-reconstructed representation are aligned to the same selected genes, partitioned into matched gene-subvector tokens, and encoded with shared Transformer parameters.
+For each train/test split, scTrans-SVD fits preprocessing and an SVD-initialized matrix factorization model using only model-training expression profiles. The model keeps two aligned inputs: the measured expression profile and an MF-reconstructed low-rank representation.
 
-The final prediction uses fixed logit fusion:
-
-```text
-z_fused = 0.5 * (z_measured + z_reconstructed)
-```
-
-The reconstructed branch is treated as a low-rank transcriptomic representation, not as a biologically literal imputed count matrix. Reconstructed values are therefore not interpreted as recovered gene counts.
+Both inputs are partitioned into matched gene-subvector tokens and passed through a shared Transformer classifier. The final cell-type prediction is obtained by fixed logit averaging of the measured-expression and reconstructed-representation branches. This design uses low-rank transcriptomic structure as complementary information while retaining the measured expression profile as a separate input.
 
 ## Repository Layout
 
