@@ -8,7 +8,6 @@ __pycache__/
 venv/
 .conda-envs/
 
-dataset/
 data/*/
 !data/README.md
 results*/
