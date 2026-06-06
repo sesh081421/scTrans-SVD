@@ -16,4 +16,3 @@ results*/
 *.pth
 *.ckpt
 *.h5ad
-dataset/
