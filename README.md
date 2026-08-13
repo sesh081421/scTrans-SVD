@@ -68,16 +68,20 @@ The manuscript benchmark used `Fujii`, `baron`, `muraro`, `Segerstolpe`, `cbmc`,
 
 ## Run scTrans-SVD
 
-Run the paper-style five-seed label-fraction benchmark after placing the downloaded data under `dataset/`:
+Run the paper-style strict total-label 10% benchmark after placing the downloaded data under `dataset/`:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python scripts/run_sctrans.py \
   --data-root dataset \
   --output-root results_sctrans \
   --seeds 4 14 24 34 44 \
-  --fractions 0.05 0.1 0.2 1.0 \
+  --fractions 0.1 \
+  --label-budget-protocol strict_total \
+  --budget-validation-fraction 0.2 \
   --n-splits 5
 ```
+
+`--fractions` accepts any value in `(0, 1]`, so the same runner can evaluate other label budgets, such as `--fractions 0.05 0.2 1.0`.
 
 Run selected datasets by name:
 
@@ -135,7 +139,9 @@ fraction_model_summary.csv
 - Objective: `CE(z_fused, y) + 0.5 * symmetric_KL(z_reconstructed, z_measured)`
 - Class balancing: effective-number weighting
 
-The label fraction applies only to labels exposed to supervised training loss in the model-training split. Remaining model-training cells may contribute unlabeled expression for low-rank representation learning and branch consistency. Validation labels are used only for early stopping and model selection and are not included in the supervised training-label budget.
+The default `strict_total` protocol defines the label fraction over the outer training pool. It first reveals one class-aware label pool subject to the requested total budget, then reserves 20% of that revealed pool for validation and uses the remainder for supervised optimization. Consequently, optimization and validation labels together constitute the total label access. Test labels are used only for final fold evaluation. Remaining outer-training cells may contribute unlabeled expression for low-rank representation learning and branch consistency.
+
+Per-fold label usage is recorded in `label_budget_accounting.csv`; the identities and optimization/validation allocation of revealed cells are recorded in `revealed_label_pool.csv`. Class-wise minimum sampling can make the realized fraction slightly exceed the requested fraction for small datasets or rare classes. The previous behavior remains available as `--label-budget-protocol legacy_extra_validation` for backward reproduction only.
 
 ## Terminology
 

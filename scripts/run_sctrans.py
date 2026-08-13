@@ -36,10 +36,22 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--output-root", default="results_sctrans")
     parser.add_argument("--seeds", nargs="+", type=int, default=[4, 14, 24, 34, 44])
-    parser.add_argument("--fractions", nargs="+", type=float, default=[0.05, 0.1, 0.2, 1.0])
+    parser.add_argument("--fractions", nargs="+", type=float, default=[0.1])
     parser.add_argument("--n-splits", type=int, default=5)
     parser.add_argument("--n-top-genes", type=int, default=2000)
     parser.add_argument("--min-labeled-per-class", type=int, default=5)
+    parser.add_argument(
+        "--label-budget-protocol",
+        choices=["strict_total", "legacy_extra_validation"],
+        default="strict_total",
+        help="How optimization and validation labels are counted.",
+    )
+    parser.add_argument(
+        "--budget-validation-fraction",
+        type=float,
+        default=0.2,
+        help="Fraction of the strict revealed-label pool reserved for validation.",
+    )
     parser.add_argument("--skip-existing", action="store_true")
 
     parser.add_argument("--rank", type=int, default=48)
@@ -170,6 +182,8 @@ def main() -> None:
                         min_labeled_per_class=int(args.min_labeled_per_class),
                         output_root=run_root,
                         model_name="scTrans",
+                        label_budget_protocol=args.label_budget_protocol,
+                        budget_validation_fraction=float(args.budget_validation_fraction),
                     )
                 )
             if rows:
